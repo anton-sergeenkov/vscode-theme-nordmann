@@ -1,0 +1,846 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Niflheim</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Forum&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Runic&display=swap">
+<style>
+/* Layout: runic hero under an aurora, the Kodik window mock as the centrepiece, then the palette as cards and rune rows */
+:root {
+  color-scheme: dark;
+
+  /* Ночь: фоны интерфейса */
+  --void: #0A1118;
+  --deep: #0D151E;
+  --night: #111B25;
+  --basalt: #182533;
+  --rim: #1F2F40;
+  --under: #27425E;
+  --curline: #152130;
+  --hover: #172636;
+  --listsel: #1D3349;
+  --deepfjord: #2E6497;
+
+  /* Снег: текст */
+  --snow: #D8E3EC;
+  --frost: #B5C9DC;
+  --mist: #8499AE;
+  --stone: #6A8095;
+  --lnum: #3B5166;
+  --lnum-act: #A8BDD1;
+
+  /* Руны: акценты подсветки */
+  --fjord: #6FA4DE;
+  --glacier: #8CD3EE;
+  --aurora: #7EDBC8;
+  --birch: #A6D49A;
+  --dusk: #BFA4F0;
+  --gold: #E2C07C;
+  --ochre: #E2787E;
+
+  --page: #060B10;
+
+  --f-display: "Forum", "Cormorant Garamond", Georgia, serif;
+  --f-body: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-mono: "JetBrains Mono", "Noto Sans Runic", ui-monospace, Menlo, monospace;
+  --f-rune: "Noto Sans Runic", "Segoe UI Historic", "Apple Symbols", serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background: var(--page);
+  color: var(--snow);
+  font-family: var(--f-body);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.wrap {
+  max-width: 1180px;
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 4rem);
+  padding-bottom: 3rem;
+  background:
+    linear-gradient(180deg, rgba(6, 11, 16, 0) 40%, var(--page) 100%),
+    linear-gradient(180deg, #08121B 0%, var(--page) 100%);
+}
+.aurora {
+  position: absolute;
+  inset: -40% -10% auto;
+  height: 150%;
+  background:
+    radial-gradient(40% 30% at 30% 35%, rgba(126, 219, 200, 0.20), transparent 70%),
+    radial-gradient(35% 25% at 62% 25%, rgba(140, 211, 238, 0.14), transparent 70%),
+    radial-gradient(30% 25% at 80% 40%, rgba(191, 164, 240, 0.16), transparent 70%);
+  filter: blur(20px);
+  animation: drift 24s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes drift {
+  from { transform: translateX(-3%) skewX(-4deg); }
+  to { transform: translateX(3%) skewX(4deg); }
+}
+.hero .wrap { position: relative; display: grid; gap: 0.75rem; }
+.runes {
+  margin: 0;
+  font-family: var(--f-rune);
+  font-size: clamp(34px, 7vw, 72px);
+  line-height: 1.1;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+  text-shadow: 0 0 24px rgba(226, 192, 124, 0.25);
+}
+.hero h1 {
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: clamp(40px, 6vw, 64px);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-wrap: balance;
+}
+.hero h1 small {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.36em;
+  letter-spacing: 0.06em;
+  color: var(--mist);
+}
+.lede {
+  margin: 0.5rem 0 0;
+  max-width: 62ch;
+  font-size: 18px;
+  color: var(--frost);
+}
+.meta {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--stone);
+}
+
+/* ---------- Sections ---------- */
+main.wrap { display: grid; gap: 4rem; padding-block: 0 4rem; }
+section { display: grid; gap: 1.25rem; }
+.sec-head { display: grid; gap: 0.25rem; }
+.sec-head h2 {
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.sec-head p { margin: 0; max-width: 70ch; color: var(--mist); }
+h3 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mist);
+}
+h3 .rn { font-family: var(--f-rune); letter-spacing: 0.1em; color: var(--gold); margin-right: 0.5em; }
+
+/* ---------- Editor mock ---------- */
+.mock-scroll {
+  overflow-x: auto;
+  border-radius: 10px;
+  border: 1px solid var(--rim);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(0, 0, 0, 0.4);
+}
+.win {
+  min-width: 940px;
+  display: grid;
+  grid-template-rows: 32px 1fr 22px;
+  background: var(--night);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--snow);
+}
+.titlebar {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  background: var(--void);
+  border-bottom: 1px solid var(--rim);
+  color: var(--mist);
+  font-size: 12px;
+}
+.lights { display: flex; gap: 8px; width: 80px; }
+.lights i { width: 12px; height: 12px; border-radius: 50%; background: #2A3A4B; }
+.titlebar .ttl { flex: 1; text-align: center; padding-right: 80px; }
+
+.body { display: grid; grid-template-columns: 48px 250px 1fr; min-height: 0; }
+
+.activity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--void);
+  border-right: 1px solid var(--rim);
+  padding-block: 4px;
+}
+.act {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 46px;
+  color: var(--stone);
+}
+.act svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.act.on { color: var(--snow); }
+.act.on::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--aurora); }
+.act .badge {
+  position: absolute;
+  right: 7px;
+  bottom: 8px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--aurora);
+  color: var(--void);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+}
+.activity .spacer { flex: 1; }
+
+.side {
+  display: flex;
+  flex-direction: column;
+  background: var(--deep);
+  border-right: 1px solid var(--rim);
+  min-width: 0;
+}
+.side-title {
+  padding: 10px 20px 8px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--mist);
+}
+.side-sec {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding-left: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--snow);
+}
+.side-sec.closed { border-top: 1px solid var(--rim); color: var(--mist); }
+.tree { flex: 1; }
+.ti {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding-left: calc(10px + var(--d, 0) * 10px);
+  padding-right: 10px;
+  color: var(--frost);
+  white-space: nowrap;
+  border: 1px solid transparent;
+  cursor: default;
+}
+.ti[data-file] { cursor: pointer; }
+.ti:hover { background: var(--hover); }
+.ti.sel { background: var(--listsel); border-color: #3B6A96; color: var(--snow); }
+.chev {
+  width: 12px;
+  flex: none;
+  color: var(--mist);
+  font-size: 11px;
+  text-align: center;
+  transform: rotate(0deg);
+}
+.chev.open { transform: rotate(90deg); }
+.fi {
+  width: 16px;
+  flex: none;
+  font-family: var(--f-mono);
+  font-size: 9px;
+  font-weight: 600;
+  text-align: center;
+}
+.fi.vue { color: var(--birch); }
+.fi.ts { color: var(--glacier); }
+.fi.md { color: var(--fjord); }
+.fi.json { color: var(--gold); }
+.ti .git { margin-left: auto; font-size: 11px; color: var(--gold); }
+.ti.mod .lbl { color: var(--gold); }
+
+.editor { display: grid; grid-template-rows: 35px 22px 1fr auto; min-width: 0; }
+.tabs { display: flex; background: var(--deep); border-bottom: 1px solid var(--rim); }
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  border: 0;
+  border-right: 1px solid var(--rim);
+  border-top: 1px solid transparent;
+  background: var(--deep);
+  color: var(--stone);
+  font: inherit;
+  cursor: pointer;
+}
+.tab:hover { color: var(--frost); }
+.tab[aria-selected="true"] {
+  background: var(--night);
+  color: var(--snow);
+  border-top-color: var(--aurora);
+  margin-bottom: -1px;
+}
+.tab:focus-visible, .ti:focus-visible { outline: 1px solid var(--fjord); outline-offset: -1px; }
+.tab .x { color: var(--stone); font-size: 11px; }
+
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 16px;
+  font-size: 12px;
+  color: var(--mist);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.crumbs .sep { color: var(--lnum); }
+.crumbs .last { color: var(--frost); }
+
+.panes { position: relative; min-height: 616px; overflow: hidden; }
+.code-pane {
+  margin: 0;
+  padding: 4px 0 8px;
+  font-family: var(--f-mono);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--snow);
+  white-space: pre;
+  font-variant-ligatures: contextual;
+}
+.row { display: flex; height: 20px; }
+.row .num {
+  width: 50px;
+  flex: none;
+  padding-right: 14px;
+  text-align: right;
+  color: var(--lnum);
+  font-variant-numeric: tabular-nums;
+}
+.row .gm { width: 3px; flex: none; }
+.row .gm.add { background: var(--birch); }
+.row .gm.mod { background: var(--fjord); }
+.row .code { flex: 1; padding-left: 16px; overflow: hidden; }
+.row.cur .num { color: var(--lnum-act); }
+.row.cur .code { background: var(--curline); }
+
+/* Подсветка синтаксиса */
+.k { color: var(--fjord); }
+.it { font-style: italic; }
+.c { color: var(--stone); font-style: italic; }
+.s { color: var(--birch); }
+.f { color: var(--aurora); }
+.t { color: var(--glacier); }
+.n { color: var(--dusk); }
+.p { color: var(--frost); }
+.o { color: var(--mist); }
+.a { color: var(--gold); }
+.r { color: var(--gold); }
+.v { color: var(--snow); font-style: italic; }
+.h { color: var(--gold); font-weight: 600; }
+.u { color: var(--glacier); text-decoration: underline; text-decoration-color: rgba(140, 211, 238, 0.4); text-underline-offset: 3px; }
+.B { color: var(--snow); font-weight: 600; }
+.m { color: var(--mist); }
+.b1 { color: var(--gold); }
+.b2 { color: var(--dusk); }
+.b3 { color: var(--aurora); }
+.sel { background: var(--under); border-radius: 2px; }
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 17px;
+  margin-left: 1px;
+  vertical-align: -3px;
+  background: var(--snow);
+  animation: blink 1.1s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+.panel { background: var(--deep); border-top: 1px solid var(--rim); }
+.panel-tabs { display: flex; gap: 20px; padding: 0 16px; height: 34px; align-items: center; font-size: 11px; letter-spacing: 0.04em; color: var(--mist); }
+.panel-tabs span { padding-block: 6px; border-bottom: 1px solid transparent; }
+.panel-tabs .on { color: var(--snow); border-bottom-color: var(--aurora); }
+.term {
+  margin: 0;
+  padding: 2px 16px 12px;
+  font-family: var(--f-mono);
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--snow);
+  white-space: pre;
+}
+.term .dim { color: var(--stone); }
+.term .g { color: var(--birch); }
+.term .cy { color: var(--aurora); }
+.term .bl { color: var(--fjord); }
+.term b { font-weight: 600; }
+
+.status {
+  display: flex;
+  align-items: center;
+  background: var(--void);
+  border-top: 1px solid var(--rim);
+  color: var(--mist);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.status span { padding: 0 10px; }
+.status .remote {
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  padding: 0 10px;
+  background: var(--deepfjord);
+  color: var(--snow);
+}
+.status .grow { flex: 1; }
+.status .err { color: var(--mist); }
+
+/* ---------- Palette ---------- */
+.group { display: grid; gap: 0.75rem; }
+.chips {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+.chips.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.chip {
+  display: grid;
+  grid-template-rows: 84px auto;
+  border: 1px solid var(--rim);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--deep);
+}
+.chip .sw { border-bottom: 1px solid var(--rim); }
+.chip .sw.text {
+  display: grid;
+  place-items: center;
+  background: var(--night);
+  font-family: var(--f-mono);
+  font-size: 15px;
+}
+.chip .info { display: grid; gap: 2px; padding: 10px 12px 12px; }
+.chip .nm { font-weight: 500; }
+.chip .hx { font-family: var(--f-mono); font-size: 12px; color: var(--mist); font-variant-numeric: tabular-nums; }
+.chip .rl { font-size: 13px; color: var(--stone); line-height: 1.45; }
+
+.runelist { display: grid; border: 1px solid var(--rim); border-radius: 8px; overflow: hidden; }
+.rrow {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1.1fr) minmax(0, 1.5fr) 170px 120px;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px 12px 0;
+  background: var(--deep);
+  border-top: 1px solid var(--rim);
+}
+.rrow:first-child { border-top: 0; }
+.rrow .glyph {
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  margin-block: -12px;
+  background: var(--night);
+  border-right: 1px solid var(--rim);
+  font-family: var(--f-rune);
+  font-size: 36px;
+  line-height: 1;
+}
+.rrow .nm { display: grid; gap: 0; }
+.rrow .nm b { font-weight: 500; }
+.rrow .nm span { font-size: 13px; color: var(--stone); }
+.rrow .rl { font-size: 14px; color: var(--frost); }
+.rrow .sample {
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: var(--night);
+  font-family: var(--f-mono);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rrow .hx { display: grid; justify-items: end; font-family: var(--f-mono); font-size: 12px; color: var(--mist); font-variant-numeric: tabular-nums; }
+.rrow .hx em { font-style: normal; color: var(--stone); }
+
+.ansi { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+.ansi div { display: grid; gap: 6px; }
+.ansi i { display: block; height: 36px; border-radius: 6px; border: 1px solid var(--rim); }
+.ansi span { font-family: var(--f-mono); font-size: 11px; color: var(--stone); }
+
+footer.wrap {
+  padding-block: 0 3rem;
+  font-size: 13px;
+  color: var(--stone);
+}
+footer code { font-family: var(--f-mono); font-size: 12px; color: var(--mist); }
+
+@media (max-width: 900px) {
+  .chips { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .chips.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rrow { grid-template-columns: 64px minmax(0, 1fr) 140px; }
+  .rrow .rl { grid-column: 2 / -1; }
+  .rrow .hx { grid-column: 3; grid-row: 1; }
+  .rrow .sample { grid-column: 2 / -1; justify-self: start; }
+  .rrow .glyph { grid-row: 1 / span 3; }
+  .ansi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rrow { grid-template-columns: 56px minmax(0, 1fr); }
+  .rrow .hx { grid-column: 2; grid-row: auto; justify-items: start; }
+  .rrow .glyph { grid-row: 1 / span 4; font-size: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurora, .caret { animation: none; }
+}
+</style>
+
+<header class="hero">
+  <div class="aurora" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="runes" aria-label="Niflheim, записано старшими рунами">ᚾᛁᚠᛚᚺᛖᛁᛗ</p>
+    <h1>Niflheim<small>Нифльхейм, мир льда и тумана</small></h1>
+    <p class="lede">Тёмная тема для Kodik и VSCode. Холодные цвета фьордов, снега и северного сияния. Тёплое золото оставлено только рунам: атрибутам, заголовкам и предупреждениям.</p>
+    <p class="meta">Черновик палитры · v0.1 · только тёмная</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="ed-h">
+    <div class="sec-head">
+      <h2 id="ed-h">Редактор</h2>
+      <p>Переключайте вкладки: Vue, TypeScript и Markdown. Vue и Markdown взяты из справочника, ttl-cache.ts написан для примера.</p>
+    </div>
+
+    <div class="mock-scroll">
+      <div class="win">
+        <div class="titlebar">
+          <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="ttl" id="win-title">OpenInEditor.vue — app</div>
+        </div>
+
+        <div class="body">
+          <nav class="activity" aria-label="Панель активности">
+            <div class="act on" title="Explorer"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></div>
+            <div class="act" title="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg></div>
+            <div class="act" title="Source Control"><svg viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10"/><path d="M18 10c0 4-6 3-11 7"/></svg><span class="badge">2</span></div>
+            <div class="act" title="Extensions"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/><rect x="14" y="3" width="6" height="6" rx="1"/></svg></div>
+            <div class="spacer"></div>
+            <div class="act" title="Accounts"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
+            <div class="act" title="Manage"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></div>
+          </nav>
+
+          <aside class="side" aria-label="Проводник">
+            <div class="side-title">EXPLORER</div>
+            <div class="side-sec"><span class="chev open">›</span>APP</div>
+            <div class="tree">
+              <div class="ti" style="--d:0"><span class="chev open">›</span><span class="lbl">docs</span></div>
+              <div class="ti" style="--d:1"><span class="chev open">›</span><span class="lbl">.vitepress</span></div>
+              <div class="ti" style="--d:2"><span class="chev open">›</span><span class="lbl">theme</span></div>
+              <div class="ti" style="--d:3"><span class="chev open">›</span><span class="lbl">components</span></div>
+              <div class="ti sel" style="--d:4" data-file="vue" tabindex="0"><span class="fi vue">V</span><span class="lbl">OpenInEditor.vue</span></div>
+              <div class="ti" style="--d:3"><span class="chev">›</span><span class="lbl">styles</span></div>
+              <div class="ti" style="--d:1"><span class="chev open">›</span><span class="lbl">wiki</span></div>
+              <div class="ti" style="--d:2"><span class="chev open">›</span><span class="lbl">dev-commit</span></div>
+              <div class="ti" style="--d:3"><span class="chev open">›</span><span class="lbl">common</span></div>
+              <div class="ti" style="--d:4"><span class="chev open">›</span><span class="lbl">ide</span></div>
+              <div class="ti" style="--d:5"><span class="chev open">›</span><span class="lbl">main</span></div>
+              <div class="ti" style="--d:6" data-file="md" tabindex="0"><span class="fi md">M↓</span><span class="lbl">ide.md</span></div>
+              <div class="ti" style="--d:0"><span class="chev open">›</span><span class="lbl">generics</span></div>
+              <div class="ti" style="--d:1" data-file="ts" tabindex="0"><span class="fi ts">TS</span><span class="lbl">ttl-cache.ts</span></div>
+              <div class="ti" style="--d:0"><span class="chev">›</span><span class="lbl">interface</span></div>
+              <div class="ti" style="--d:0"><span class="chev">›</span><span class="lbl">operators</span></div>
+              <div class="ti" style="--d:0"><span class="fi json">{}</span><span class="lbl">package.json</span></div>
+              <div class="ti mod" style="--d:0"><span class="fi md">M↓</span><span class="lbl">todo.md</span><span class="git">M</span></div>
+            </div>
+            <div class="side-sec closed"><span class="chev">›</span>OUTLINE</div>
+            <div class="side-sec closed"><span class="chev">›</span>TIMELINE</div>
+          </aside>
+
+          <div class="editor">
+            <div class="tabs" role="tablist" aria-label="Открытые файлы">
+              <button class="tab" role="tab" id="tab-vue" aria-controls="pane-vue" aria-selected="true" data-file="vue"><span class="fi vue">V</span>OpenInEditor.vue<span class="x">✕</span></button>
+              <button class="tab" role="tab" id="tab-ts" aria-controls="pane-ts" aria-selected="false" data-file="ts" tabindex="-1"><span class="fi ts">TS</span>ttl-cache.ts</button>
+              <button class="tab" role="tab" id="tab-md" aria-controls="pane-md" aria-selected="false" data-file="md" tabindex="-1"><span class="fi md">M↓</span>ide.md</button>
+            </div>
+            <div class="crumbs" id="crumbs"></div>
+
+            <div class="panes">
+<pre class="code-pane" id="pane-vue" role="tabpanel" aria-labelledby="tab-vue" data-current="24" data-git="16:add,19:mod,20:mod"><span class="o">&lt;</span><span class="k">template</span><span class="o">&gt;</span>
+  <span class="o">&lt;</span><span class="k">a</span>
+    <span class="a">v-if</span><span class="o">=</span><span class="s">"</span>href<span class="s">"</span>
+    <span class="a">class</span><span class="o">=</span><span class="s">"open-in-editor"</span>
+    <span class="a">:href</span><span class="o">=</span><span class="s">"</span>href<span class="s">"</span>
+    <span class="a">:title</span><span class="o">=</span><span class="s">"`Открыть файл в </span><span class="k">${</span><span class="n">EDITOR_NAME</span><span class="k">}</span><span class="s">`"</span>
+  <span class="o">&gt;</span>
+    <span class="o">&lt;</span><span class="k">span</span><span class="o">&gt;</span><span class="k">{{</span> <span class="n">EDITOR_NAME</span> <span class="k">}}</span><span class="o">&lt;/</span><span class="k">span</span><span class="o">&gt;</span>
+  <span class="o">&lt;/</span><span class="k">a</span><span class="o">&gt;</span>
+<span class="o">&lt;/</span><span class="k">template</span><span class="o">&gt;</span>
+
+<span class="o">&lt;</span><span class="k">script</span> <span class="a">setup</span> <span class="a">lang</span><span class="o">=</span><span class="s">"ts"</span><span class="o">&gt;</span>
+<span class="k">import</span> <span class="b1">{</span> computed <span class="b1">}</span> <span class="k">from</span> <span class="s">"vue"</span><span class="o">;</span>
+<span class="k">import</span> <span class="b1">{</span> useData <span class="b1">}</span> <span class="k">from</span> <span class="s">"vitepress"</span><span class="o">;</span>
+
+<span class="c">// Абсолютный путь папки docs, подставляется при сборке</span>
+<span class="k">declare</span> <span class="k">const</span> <span class="n">__DOCS_ROOT__</span><span class="o">:</span> <span class="t">string</span><span class="o">;</span>
+
+<span class="k">const</span> <span class="n">EDITOR_NAME</span> <span class="k">=</span> <span class="s">"<span class="sel">Kodik</span>"</span><span class="o">;</span>
+<span class="k">const</span> <span class="n">EDITOR_URL_SCHEME</span> <span class="k">=</span> <span class="s">"kodik"</span><span class="o">;</span>
+
+<span class="k">const</span> <span class="b1">{</span> page <span class="b1">}</span> <span class="k">=</span> <span class="f">useData</span><span class="b1">()</span><span class="o">;</span>
+
+<span class="k">const</span> href <span class="k">=</span> <span class="f">computed</span><span class="b1">(</span><span class="b2">()</span> <span class="k">=&gt;</span> <span class="b2">{</span><span class="caret"></span>
+  <span class="k">if</span> <span class="b3">(</span><span class="k">!</span><span class="k">import</span><span class="o">.</span><span class="p">meta</span><span class="o">.</span><span class="p">env</span><span class="o">.</span><span class="n">DEV</span> <span class="k">||</span> <span class="k">!</span>page<span class="o">.</span><span class="p">value</span><span class="o">.</span><span class="p">filePath</span><span class="b3">)</span> <span class="k">return</span> <span class="s">""</span><span class="o">;</span>
+  <span class="k">const</span> absolutePath <span class="k">=</span> <span class="s">`</span><span class="k">${</span><span class="n">__DOCS_ROOT__</span><span class="k">}</span><span class="s">/</span><span class="k">${</span>page<span class="o">.</span><span class="p">value</span><span class="o">.</span><span class="p">filePath</span><span class="k">}</span><span class="s">`</span><span class="o">;</span>
+  <span class="k">return</span> <span class="f">encodeURI</span><span class="b3">(</span><span class="s">`</span><span class="k">${</span><span class="n">EDITOR_URL_SCHEME</span><span class="k">}</span><span class="s">://file</span><span class="k">${</span>absolutePath<span class="k">}</span><span class="s">`</span><span class="b3">)</span><span class="o">;</span>
+<span class="b2">}</span><span class="b1">)</span><span class="o">;</span>
+<span class="o">&lt;/</span><span class="k">script</span><span class="o">&gt;</span></pre>
+
+<pre class="code-pane" id="pane-ts" role="tabpanel" aria-labelledby="tab-ts" data-current="17" hidden><span class="c">// Обобщённый кэш: записи живут ttlMs миллисекунд</span>
+<span class="k">interface</span> <span class="t">CacheEntry</span><span class="o">&lt;</span><span class="t">T</span><span class="o">&gt;</span> <span class="b1">{</span>
+  <span class="p">value</span><span class="o">:</span> <span class="t">T</span><span class="o">;</span>
+  <span class="p">expiresAt</span><span class="o">:</span> <span class="t">number</span><span class="o">;</span>
+<span class="b1">}</span>
+
+<span class="k">export</span> <span class="k">class</span> <span class="t">TtlCache</span><span class="o">&lt;</span><span class="t">K</span> <span class="k">extends</span> <span class="t">string</span><span class="o">,</span> <span class="t">V</span><span class="o">&gt;</span> <span class="b1">{</span>
+  <span class="k">private</span> <span class="k">readonly</span> <span class="p">store</span> <span class="k">=</span> <span class="k">new</span> <span class="t">Map</span><span class="o">&lt;</span><span class="t">K</span><span class="o">,</span> <span class="t">CacheEntry</span><span class="o">&lt;</span><span class="t">V</span><span class="o">&gt;&gt;</span><span class="b2">()</span><span class="o">;</span>
+
+  <span class="k">constructor</span><span class="b2">(</span><span class="k">private</span> <span class="v">ttlMs</span><span class="o">:</span> <span class="t">number</span> <span class="k">=</span> <span class="n">60_000</span><span class="b2">)</span> <span class="b2">{}</span>
+
+  <span class="f">set</span><span class="b2">(</span><span class="v">key</span><span class="o">:</span> <span class="t">K</span><span class="o">,</span> <span class="v">value</span><span class="o">:</span> <span class="t">V</span><span class="b2">)</span><span class="o">:</span> <span class="t">void</span> <span class="b2">{</span>
+    <span class="k it">this</span><span class="o">.</span><span class="p">store</span><span class="o">.</span><span class="f">set</span><span class="b3">(</span><span class="v">key</span><span class="o">,</span> <span class="b1">{</span> <span class="p">value</span><span class="o">,</span> <span class="p">expiresAt</span><span class="o">:</span> <span class="t">Date</span><span class="o">.</span><span class="f">now</span><span class="b2">()</span> <span class="k">+</span> <span class="k it">this</span><span class="o">.</span><span class="p">ttlMs</span> <span class="b1">}</span><span class="b3">)</span><span class="o">;</span>
+  <span class="b2">}</span>
+
+  <span class="f">get</span><span class="b2">(</span><span class="v">key</span><span class="o">:</span> <span class="t">K</span><span class="b2">)</span><span class="o">:</span> <span class="t">V</span> <span class="k">|</span> <span class="t">undefined</span> <span class="b2">{</span>
+    <span class="k">const</span> entry <span class="k">=</span> <span class="k it">this</span><span class="o">.</span><span class="p">store</span><span class="o">.</span><span class="f">get</span><span class="b3">(</span><span class="v">key</span><span class="b3">)</span><span class="o">;</span><span class="caret"></span>
+    <span class="k">if</span> <span class="b3">(</span><span class="k">!</span>entry <span class="k">||</span> entry<span class="o">.</span><span class="p">expiresAt</span> <span class="k">&lt;</span> <span class="t">Date</span><span class="o">.</span><span class="f">now</span><span class="b1">()</span><span class="b3">)</span> <span class="b3">{</span>
+      <span class="k it">this</span><span class="o">.</span><span class="p">store</span><span class="o">.</span><span class="f">delete</span><span class="b1">(</span><span class="v">key</span><span class="b1">)</span><span class="o">;</span>
+      <span class="k">return</span> <span class="n">undefined</span><span class="o">;</span>
+    <span class="b3">}</span>
+    <span class="k">return</span> entry<span class="o">.</span><span class="p">value</span><span class="o">;</span>
+  <span class="b2">}</span>
+<span class="b1">}</span>
+
+<span class="k">const</span> runes <span class="k">=</span> <span class="k">new</span> <span class="t">TtlCache</span><span class="o">&lt;</span><span class="s">"isa"</span> <span class="k">|</span> <span class="s">"laguz"</span><span class="o">,</span> <span class="t">number</span><span class="o">&gt;</span><span class="b1">(</span><span class="n">5</span> <span class="k">*</span> <span class="n">1000</span><span class="b1">)</span><span class="o">;</span>
+runes<span class="o">.</span><span class="f">set</span><span class="b1">(</span><span class="s">"isa"</span><span class="o">,</span> <span class="n">0x16c1</span><span class="b1">)</span><span class="o">;</span> <span class="c">// ᛁ</span>
+console<span class="o">.</span><span class="f">log</span><span class="b1">(</span><span class="r">/^ᛁ+$/u</span><span class="o">.</span><span class="f">test</span><span class="b2">(</span><span class="s">"ᛁᛁ"</span><span class="b2">)</span><span class="o">,</span> runes<span class="o">.</span><span class="f">get</span><span class="b2">(</span><span class="s">"isa"</span><span class="b2">)</span> <span class="k">??</span> <span class="n">null</span><span class="b1">)</span><span class="o">;</span></pre>
+
+<pre class="code-pane" id="pane-md" role="tabpanel" aria-labelledby="tab-md" data-current="12" hidden><span class="h"># IDE</span>
+
+<span class="h">## AI</span>
+
+<span class="m">**</span><span class="B">IDE</span><span class="m">**</span>
+
+<span class="k">-</span> <span class="u">https://cursor.com/</span> - Cursor (Fork VSCode)
+<span class="k">-</span> <span class="u">https://chatgpt.com/codex/</span> - Codex (GPT)
+<span class="k">-</span> <span class="u">https://windsurf.com/editor</span> - Windsurf Editor
+<span class="k">-</span> <span class="u">https://trypear.ai/</span> - PearAI
+<span class="k">-</span> <span class="u">https://zed.dev/</span> - Zed IDE (только под macOS и Linux)
+<span class="k">-</span> <span class="u">https://vibekodik.ru/</span> - Kodik (Fork VSCode, российская AI-IDE)<span class="caret"></span>
+<span class="k">-</span> <span class="u">https://www.trae.ai/</span> - Trae (IDE от TikTok)
+
+<span class="m">**</span><span class="B">Плагины</span><span class="m">**</span>
+
+<span class="k">-</span> <span class="u">https://code.claude.com/docs/ru/vs-code</span> - Claude Code (для VCode и Cursor)
+<span class="k">-</span> <span class="u">https://cline.bot/</span> - Cline (для VCode и Cursor)
+
+<span class="m">**</span><span class="B">CLI</span><span class="m">**</span>
+
+<span class="k">-</span> <span class="u">https://geminicli.com/</span> - Gemini CLI</pre>
+            </div>
+
+            <div class="panel">
+              <div class="panel-tabs"><span>PROBLEMS</span><span>OUTPUT</span><span>DEBUG CONSOLE</span><span class="on">TERMINAL</span></div>
+<pre class="term"><span class="bl">app</span> <span class="cy">❯</span> npm run dev
+
+<span class="dim">&gt; dev</span>
+<span class="dim">&gt; NODE_OPTIONS='--import tsx' vitepress dev docs</span>
+
+  <b class="g">vitepress</b> <span class="g">v1.6.4</span>
+
+  <span class="g">➜</span>  <b>Local</b>:   <span class="cy">http://localhost:<b>5173</b>/</span>
+  <span class="g">➜</span>  <span class="dim">Network: use</span> <b>--host</b> <span class="dim">to expose</span>
+<span class="dim">12:41:07</span> <b class="cy">[vite]</b> <span class="g">hmr update</span> <span class="dim">/.vitepress/theme/components/OpenInEditor.vue</span></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="status">
+          <div class="remote" aria-hidden="true">⇌</div>
+          <span>⎇ main*</span>
+          <span class="err">⊗ 0&nbsp;&nbsp;⚠ 0</span>
+          <span class="grow"></span>
+          <span id="st-pos">Ln 24, Col 34</span>
+          <span>Spaces: 2</span>
+          <span>UTF-8</span>
+          <span>LF</span>
+          <span id="st-lang">{ } Vue</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="pal-h">
+    <div class="sec-head">
+      <h2 id="pal-h">Палитра</h2>
+      <p>Контраст считается к фону редактора #111B25. Для текста кода всё выше 4.5:1, кроме комментариев: их намеренно приглушил до 4.3:1.</p>
+    </div>
+
+    <div class="group">
+      <h3>Ночь · фоны</h3>
+      <div class="chips">
+        <div class="chip"><div class="sw" style="background:#0A1118"></div><div class="info"><span class="nm">Гиннунгагап</span><span class="hx">#0A1118</span><span class="rl">Заголовок окна, панель активности, статус-бар</span></div></div>
+        <div class="chip"><div class="sw" style="background:#0D151E"></div><div class="info"><span class="nm">Глубина</span><span class="hx">#0D151E</span><span class="rl">Боковая панель, терминал, неактивные вкладки</span></div></div>
+        <div class="chip"><div class="sw" style="background:#111B25"></div><div class="info"><span class="nm">Полярная ночь</span><span class="hx">#111B25</span><span class="rl">Фон редактора и активной вкладки</span></div></div>
+        <div class="chip"><div class="sw" style="background:#182533"></div><div class="info"><span class="nm">Базальт</span><span class="hx">#182533</span><span class="rl">Поля ввода, подсказки, выпадающие списки</span></div></div>
+        <div class="chip"><div class="sw" style="background:#1F2F40"></div><div class="info"><span class="nm">Кромка льда</span><span class="hx">#1F2F40</span><span class="rl">Рамки и разделители</span></div></div>
+        <div class="chip"><div class="sw" style="background:#27425E"></div><div class="info"><span class="nm">Подлёдная вода</span><span class="hx">#27425E</span><span class="rl">Выделение текста</span></div></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>Снег · текст</h3>
+      <div class="chips four">
+        <div class="chip"><div class="sw text" style="color:#D8E3EC">absolutePath</div><div class="info"><span class="nm">Снег</span><span class="hx">#D8E3EC · 13.4:1</span><span class="rl">Основной текст, переменные</span></div></div>
+        <div class="chip"><div class="sw text" style="color:#B5C9DC">.filePath</div><div class="info"><span class="nm">Иней</span><span class="hx">#B5C9DC · 10.2:1</span><span class="rl">Свойства объектов</span></div></div>
+        <div class="chip"><div class="sw text" style="color:#8499AE">; , . : &lt;/&gt;</div><div class="info"><span class="nm">Туман</span><span class="hx">#8499AE · 5.9:1</span><span class="rl">Пунктуация, вторичный текст интерфейса</span></div></div>
+        <div class="chip"><div class="sw text" style="color:#6A8095;font-style:italic">// комментарий</div><div class="info"><span class="nm">Рунный камень</span><span class="hx">#6A8095 · 4.3:1</span><span class="rl">Комментарии</span></div></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3><span class="rn">ᚱᚢᚾᛟᛉ</span>Руны · подсветка кода</h3>
+      <div class="runelist">
+        <div class="rrow"><div class="glyph" style="color:#6FA4DE">ᛚ</div><div class="nm"><b>Фьорд</b><span>Лагуз, «вода»</span></div><div class="rl">Ключевые слова, операторы, HTML-теги</div><div class="sample" style="color:#6FA4DE">import · const · =&gt;</div><div class="hx">#6FA4DE<em>6.7:1</em></div></div>
+        <div class="rrow"><div class="glyph" style="color:#8CD3EE">ᛁ</div><div class="nm"><b>Ледник</b><span>Иса, «лёд»</span></div><div class="rl">Типы, классы, интерфейсы, ссылки</div><div class="sample" style="color:#8CD3EE">CacheEntry&lt;T&gt;</div><div class="hx">#8CD3EE<em>10.5:1</em></div></div>
+        <div class="rrow"><div class="glyph" style="color:#7EDBC8">ᛞ</div><div class="nm"><b>Сияние</b><span>Дагаз, «рассвет»</span></div><div class="rl">Функции и методы, акцент интерфейса</div><div class="sample" style="color:#7EDBC8">useData()</div><div class="hx">#7EDBC8<em>10.7:1</em></div></div>
+        <div class="rrow"><div class="glyph" style="color:#A6D49A">ᛒ</div><div class="nm"><b>Берёза</b><span>Беркана, «берёза»</span></div><div class="rl">Строки, добавленные строки в git</div><div class="sample" style="color:#A6D49A">"vitepress"</div><div class="hx">#A6D49A<em>10.4:1</em></div></div>
+        <div class="rrow"><div class="glyph" style="color:#BFA4F0">ᚨ</div><div class="nm"><b>Сумерки</b><span>Ансуз, «Один»</span></div><div class="rl">Числа, константы, true, false, null</div><div class="sample" style="color:#BFA4F0">60_000 · EDITOR_NAME</div><div class="hx">#BFA4F0<em>8.1:1</em></div></div>
+        <div class="rrow"><div class="glyph" style="color:#E2C07C">ᛊ</div><div class="nm"><b>Золото рун</b><span>Совило, «солнце»</span></div><div class="rl">Атрибуты, заголовки Markdown, регулярные выражения, предупреждения</div><div class="sample" style="color:#E2C07C">:title · # IDE</div><div class="hx">#E2C07C<em>10.0:1</em></div></div>
+        <div class="rrow"><div class="glyph" style="color:#E2787E">ᚦ</div><div class="nm"><b>Охра</b><span>Турисаз, «великан»</span></div><div class="rl">Ошибки, удалённые строки. Руны на камнях красили красной охрой</div><div class="sample" style="color:#E2787E">TS2322: Type error</div><div class="hx">#E2787E<em>6.0:1</em></div></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>Терминал · 16 цветов ANSI</h3>
+      <div class="ansi">
+        <div><i style="background:#1A2633"></i><span>black</span></div>
+        <div><i style="background:#E2787E"></i><span>red</span></div>
+        <div><i style="background:#A6D49A"></i><span>green</span></div>
+        <div><i style="background:#E2C07C"></i><span>yellow</span></div>
+        <div><i style="background:#6FA4DE"></i><span>blue</span></div>
+        <div><i style="background:#BFA4F0"></i><span>magenta</span></div>
+        <div><i style="background:#7EDBC8"></i><span>cyan</span></div>
+        <div><i style="background:#C3D1DE"></i><span>white</span></div>
+        <div><i style="background:#4A6076"></i><span>bright black</span></div>
+        <div><i style="background:#F0959A"></i><span>bright red</span></div>
+        <div><i style="background:#BFE3B4"></i><span>bright green</span></div>
+        <div><i style="background:#F0D59C"></i><span>bright yellow</span></div>
+        <div><i style="background:#93BFEE"></i><span>bright blue</span></div>
+        <div><i style="background:#D3BFF7"></i><span>bright magenta</span></div>
+        <div><i style="background:#A3EADB"></i><span>bright cyan</span></div>
+        <div><i style="background:#EEF4F9"></i><span>bright white</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  Черновик v0.1. После утверждения палитры тема собирается в <code>~/Desktop/Repo/nord-theme</code> и ставится в Kodik как <code>.vsix</code>.
+</footer>
+
+<script>
+(function () {
+  var FILES = {
+    vue: { crumbs: ["docs", ".vitepress", "theme", "components", "OpenInEditor.vue"], title: "OpenInEditor.vue", pos: "Ln 24, Col 34", lang: "{ } Vue" },
+    ts: { crumbs: ["generics", "ttl-cache.ts"], title: "ttl-cache.ts", pos: "Ln 17, Col 39", lang: "{ } TypeScript" },
+    md: { crumbs: ["docs", "wiki", "dev-commit", "common", "ide", "main", "ide.md"], title: "ide.md", pos: "Ln 12, Col 63", lang: "Markdown" }
+  };
+
+  // Разбивает каждый блок кода на строки с номерами, git-метками и текущей строкой
+  document.querySelectorAll(".code-pane").forEach(function (pre) {
+    var current = Number(pre.dataset.current || 0);
+    var git = {};
+    (pre.dataset.git || "").split(",").filter(Boolean).forEach(function (pair) {
+      var parts = pair.split(":");
+      git[parts[0]] = parts[1];
+    });
+    var lines = pre.innerHTML.replace(/\n$/, "").split("\n");
+    pre.innerHTML = lines.map(function (line, i) {
+      var n = i + 1;
+      return '<div class="row' + (n === current ? " cur" : "") + '">' +
+        '<span class="num">' + n + "</span>" +
+        '<span class="gm ' + (git[n] || "") + '"></span>' +
+        '<span class="code">' + (line || " ") + "</span></div>";
+    }).join("");
+  });
+
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+  var treeItems = document.querySelectorAll(".ti[data-file]");
+
+  function open(file) {
+    var meta = FILES[file];
+    tabs.forEach(function (tab) {
+      var on = tab.dataset.file === file;
+      tab.setAttribute("aria-selected", on ? "true" : "false");
+      tab.tabIndex = on ? 0 : -1;
+      document.getElementById("pane-" + tab.dataset.file).hidden = !on;
+    });
+    treeItems.forEach(function (item) { item.classList.toggle("sel", item.dataset.file === file); });
+    document.getElementById("crumbs").innerHTML = meta.crumbs.map(function (c, i) {
+      return '<span class="' + (i === meta.crumbs.length - 1 ? "last" : "") + '">' + c + "</span>";
+    }).join('<span class="sep">›</span>');
+    document.getElementById("win-title").textContent = meta.title + " — app";
+    document.getElementById("st-pos").textContent = meta.pos;
+    document.getElementById("st-lang").textContent = meta.lang;
+  }
+
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener("click", function () { open(tab.dataset.file); });
+    tab.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      var next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+      next.focus();
+      open(next.dataset.file);
+    });
+  });
+  treeItems.forEach(function (item) {
+    item.addEventListener("click", function () { open(item.dataset.file); });
+    item.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(item.dataset.file); }
+    });
+  });
+
+  open("vue");
+})();
+</script>
+
+</body></html>
