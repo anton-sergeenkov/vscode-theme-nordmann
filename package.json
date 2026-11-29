@@ -2,7 +2,7 @@
   "name": "niflheim-theme",
   "displayName": "Niflheim",
   "description": "Тёмная тема в духе скандинавской мифологии: фьорды, снег, северное сияние и золото рун",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "publisher": "nordmann",
   "license": "MIT",
   "engines": {
