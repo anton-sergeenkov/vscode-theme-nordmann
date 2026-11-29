@@ -1,0 +1,13 @@
+{
+  // F5: открыть окно Kodik с темой прямо из исходников.
+  // Правки в themes/niflheim-color-theme.json применяются сразу после сохранения.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Проверить тему",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": ["--extensionDevelopmentPath=${workspaceFolder}"]
+    }
+  ]
+}

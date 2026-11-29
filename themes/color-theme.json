@@ -1,0 +1,9 @@
+{
+  "$schema": "vscode://schemas/color-theme",
+  "name": "New Theme",
+  "type": "dark",
+  "semanticHighlighting": true,
+  "semanticTokenColors": {},
+  "colors": {},
+  "tokenColors": []
+}

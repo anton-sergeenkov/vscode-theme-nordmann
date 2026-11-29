@@ -1,8 +1,8 @@
 {
-  "name": "niflheim-theme",
-  "displayName": "Niflheim",
-  "description": "Тёмная тема в духе скандинавской мифологии: фьорды, снег, северное сияние и золото рун",
-  "version": "0.2.0",
+  "name": "new-theme",
+  "displayName": "New Theme",
+  "description": "Описание новой темы",
+  "version": "0.0.1",
   "publisher": "nordmann",
   "license": "MIT",
   "engines": {
@@ -13,31 +13,21 @@
   ],
   "keywords": [
     "theme",
-    "dark",
-    "nordic",
-    "norse",
-    "runes"
+    "dark"
   ],
-  "icon": "icon.png",
-  "galleryBanner": {
-    "color": "#0A1118",
-    "theme": "dark"
-  },
   "contributes": {
     "themes": [
       {
-        "label": "Niflheim",
+        "label": "New Theme",
         "uiTheme": "vs-dark",
-        "path": "./themes/niflheim-color-theme.json"
+        "path": "./themes/color-theme.json"
       }
     ]
   },
   "scripts": {
-    "icon": "python3 scripts/build-icon.py",
-    "build": "mkdir -p dist && npx --yes @vscode/vsce@4.1.0 package --allow-missing-repository --out dist/niflheim.vsix",
-    "install:kodik": "\"/Applications/Kodik.app/Contents/Resources/app/bin/code\" --install-extension dist/niflheim.vsix --force",
+    "build": "mkdir -p dist && npx --yes @vscode/vsce@4.1.0 package --allow-missing-repository --out dist/theme.vsix",
+    "install:kodik": "\"/Applications/Kodik.app/Contents/Resources/app/bin/code\" --install-extension dist/theme.vsix --force",
     "release": "npm run build && npm run install:kodik",
-    "namespace:ovsx": "npx --yes ovsx@1.4.0 create-namespace nordmann",
-    "publish:ovsx": "npm run build && npx --yes ovsx@1.4.0 publish dist/niflheim.vsix"
+    "publish:ovsx": "npm run build && npx --yes ovsx@1.4.0 publish dist/theme.vsix"
   }
 }
