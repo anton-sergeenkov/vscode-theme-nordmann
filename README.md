@@ -2,9 +2,10 @@
 
 Цветовые темы для Kodik, VSCode и других редакторов на базе VSCode. Каждая тема живёт в своей ветке, `main` — заготовка для новой темы.
 
-| Ветка | Тема | Open VSX |
-| --- | --- | --- |
-| `niflheim-theme` | Niflheim — тёмная тема в духе скандинавской мифологии | [nordmann.niflheim-theme](https://open-vsx.org/extension/nordmann/niflheim-theme) |
+## Опубикованные темы
+
+- https://open-vsx.org/extension/nordmann/asgard-theme - Asgard (светлая)
+- https://open-vsx.org/extension/nordmann/niflheim-theme - Niflheim (темная)
 
 ## Новая тема
 
