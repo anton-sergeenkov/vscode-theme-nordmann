@@ -1,8 +1,8 @@
 {
-  "name": "new-theme",
-  "displayName": "New Theme",
-  "description": "Описание новой темы",
-  "version": "0.0.1",
+  "name": "asgard-theme",
+  "displayName": "Asgard",
+  "description": "Светлая тема в духе скандинавской мифологии: золото чертогов, кремовый снег и небо Асгарда",
+  "version": "0.1.0",
   "publisher": "nordmann",
   "license": "MIT",
   "engines": {
@@ -13,21 +13,30 @@
   ],
   "keywords": [
     "theme",
-    "dark"
+    "light",
+    "nordic",
+    "norse",
+    "runes"
   ],
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#FBFAF7",
+    "theme": "light"
+  },
   "contributes": {
     "themes": [
       {
-        "label": "New Theme",
-        "uiTheme": "vs-dark",
+        "label": "Asgard",
+        "uiTheme": "vs",
         "path": "./themes/color-theme.json"
       }
     ]
   },
   "scripts": {
-    "build": "mkdir -p dist && npx --yes @vscode/vsce@4.1.0 package --allow-missing-repository --out dist/theme.vsix",
-    "install:kodik": "\"/Applications/Kodik.app/Contents/Resources/app/bin/code\" --install-extension dist/theme.vsix --force",
+    "icon": "python3 scripts/build-icon.py",
+    "build": "mkdir -p dist && npx --yes @vscode/vsce@4.1.0 package --allow-missing-repository --out dist/asgard.vsix",
+    "install:kodik": "\"/Applications/Kodik.app/Contents/Resources/app/bin/code\" --install-extension dist/asgard.vsix --force",
     "release": "npm run build && npm run install:kodik",
-    "publish:ovsx": "npm run build && npx --yes ovsx@1.4.0 publish dist/theme.vsix"
+    "publish:ovsx": "npm run build && npx --yes ovsx@1.4.0 publish dist/asgard.vsix"
   }
 }
