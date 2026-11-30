@@ -1,6 +1,6 @@
-"""Рисует icon.png для расширения: золотая руна ᚼ (Хагалаз, «град») на ночном фоне.
+"""Рисует icon.png для расширения: ледяная руна ᛟ (Одал, «родовой надел») на ночном фоне.
 
-Без зависимостей: геометрия считается через расстояния до отрезков, PNG пишется вручную.
+Без зависимостей: рубленые штрихи — многоугольники с прямым срезом, PNG пишется вручную.
 Запуск: python3 scripts/build-icon.py
 """
 
@@ -17,20 +17,25 @@ NIGHT = (0x11, 0x1B, 0x25)
 RIM = (0x27, 0x42, 0x5E)
 AURORA = (0x7E, 0xDB, 0xC8)
 DUSK = (0xBF, 0xA4, 0xF0)
-GOLD = (0xE2, 0xC0, 0x7C)
+ICE_LIGHT = (0xE8, 0xF7, 0xFD)  # лёд: светлый верх руны
+ICE = (0xA6, 0xDC, 0xF2)  # лёд: голубой низ руны
+GLACIER = (0x8C, 0xD3, 0xEE)  # свечение
 
-RADIUS = 52  # скругление углов фона
-STROKE = 17  # толщина штрихов руны
-GLOW = 11  # размытие свечения вокруг руны
+GLOW = 3.0  # размытие свечения: тонкий ореол вдоль контура
+GLOW_ALPHA = 0.22  # сила свечения
 
-# Руна ᚼ: вертикальный ствол и две диагонали, пересекающиеся в центре
+# Руна ᛟ: ромб, нижние стороны которого перекрещиваются и уходят в ножки
 C = SIZE / 2
-ARM = 58
+TOP = (C, C - 82)
+LEFT = (C - 52, C - 30)
+RIGHT = (C + 52, C - 30)
 SEGMENTS = [
-    ((C, C - 86), (C, C + 86)),
-    ((C - ARM, C - ARM), (C + ARM, C + ARM)),
-    ((C + ARM, C - ARM), (C - ARM, C + ARM)),
+    (TOP, LEFT),
+    (TOP, RIGHT),
+    (LEFT, (C + 48, C + 70)),
+    (RIGHT, (C - 48, C + 70)),
 ]
+FOOT_Y = C + 70  # низ ножек: до него идёт переход цвета льда
 
 
 def clamp(x, lo=0.0, hi=1.0):
@@ -49,19 +54,83 @@ def seg_dist(px, py, a, b):
     return math.hypot(px - (ax + t * dx), py - (ay + t * dy))
 
 
-def rounded_rect_dist(px, py):
-    # Знаковое расстояние до скруглённого квадрата во весь холст (отступ 4px)
-    half = SIZE / 2 - 4
-    qx = abs(px - C) - (half - RADIUS)
-    qy = abs(py - C) - (half - RADIUS)
-    outside = math.hypot(max(qx, 0), max(qy, 0))
-    inside = min(max(qx, qy), 0)
-    return outside + inside - RADIUS
+def circle_dist(px, py):
+    # Знаковое расстояние до круга во весь холст (отступ 4px)
+    return math.hypot(px - C, py - C) - (SIZE / 2 - 4)
 
 
 def glow(px, py, cx, cy, rx, ry):
     d = ((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2
     return math.exp(-d * 2.2)
+
+
+H_MID = 4.6  # половина толщины штриха: одинаковая по всей длине
+H_END = H_MID  # свободные концы той же толщины, срез прямой
+H_JOIN = H_MID  # места стыка той же толщины
+OVERLAP = 3.0  # насколько штрих заходит за точку стыка
+
+
+def stroke_poly(a, b):
+    """Штрих руны: многоугольник с прямым срезом на концах и чуть уже в середине."""
+    ax, ay = a
+    bx, by = b
+    dx, dy = bx - ax, by - ay
+    ln = math.hypot(dx, dy)
+    nx, ny = -dy / ln, dx / ln
+    ux, uy = dx / ln, dy / ln
+    mx, my = (ax + bx) / 2, (ay + by) / 2
+    # Концы в местах стыка не расширяются и чуть заходят за точку стыка, свободные концы — расширены
+    ha, hb = (H_JOIN, H_END) if a in JOINTS else (H_END, H_END)
+    if b in JOINTS:
+        hb = H_JOIN
+    if a in JOINTS:
+        ax, ay = ax - ux * OVERLAP, ay - uy * OVERLAP
+    if b in JOINTS:
+        bx, by = bx + ux * OVERLAP, by + uy * OVERLAP
+    side = [(ax, ay, ha), (mx, my, H_MID), (bx, by, hb)]
+    return [(x + nx * h, y + ny * h) for x, y, h in side] + [(x - nx * h, y - ny * h) for x, y, h in reversed(side)]
+
+
+# Точки стыка: концы, которые совпадают с другим концом или лежат на другом штрихе
+JOINTS = {pt for seg in SEGMENTS for pt in seg if any(o is not seg and seg_dist(pt[0], pt[1], *o) < 1 for o in SEGMENTS)}
+POLYS = [stroke_poly(a, b) for a, b in SEGMENTS]
+
+
+def inside(px, py, poly):
+    hit = False
+    j = len(poly) - 1
+    for i in range(len(poly)):
+        xi, yi = poly[i]
+        xj, yj = poly[j]
+        if (yi > py) != (yj > py) and px < (xj - xi) * (py - yi) / (yj - yi) + xi:
+            hit = not hit
+        j = i
+    return hit
+
+
+def edge_dist(px, py):
+    """Расстояние до контура руны снаружи (0 внутри штриха)."""
+    if any(inside(px, py, poly) for poly in POLYS):
+        return 0.0
+    best = 1e9
+    for poly in POLYS:
+        for i in range(len(poly)):
+            best = min(best, seg_dist(px, py, poly[i - 1], poly[i]))
+    return best
+
+
+def rune_coverage(px, py):
+    """Доля пикселя, закрытая руной (4×4 подвыборки только на краях), и расстояние до осей штрихов."""
+    d = min(seg_dist(px, py, a, b) for a, b in SEGMENTS)
+    if d > H_END + 1.5:
+        return 0.0, d
+    hits = 0
+    for sy in range(4):
+        for sx in range(4):
+            qx, qy = px - 0.5 + (sx + 0.5) / 4, py - 0.5 + (sy + 0.5) / 4
+            if any(inside(qx, qy, poly) for poly in POLYS):
+                hits += 1
+    return hits / 16, d
 
 
 def pixel(x, y):
@@ -74,14 +143,16 @@ def pixel(x, y):
     color = mix(color, AURORA, 0.22 * glow(px, py, SIZE * 0.3, SIZE * 0.22, 120, 60))
     color = mix(color, DUSK, 0.16 * glow(px, py, SIZE * 0.76, SIZE * 0.3, 100, 56))
 
-    # Руна со свечением
-    d = min(seg_dist(px, py, a, b) for a, b in SEGMENTS) - STROKE / 2
-    if d > 0:
-        color = mix(color, GOLD, 0.35 * math.exp(-(d * d) / (2 * GLOW * GLOW)))
-    color = mix(color, GOLD, clamp(0.5 - d))
+    # Рубленая ледяная руна с небольшим свечением
+    cov, d = rune_coverage(px, py)
+    if d < H_END + 4 * GLOW:
+        g = edge_dist(px, py)
+        color = mix(color, GLACIER, GLOW_ALPHA * math.exp(-(g * g) / (2 * GLOW * GLOW)))
+    ice = mix(ICE_LIGHT, ICE, clamp((py - TOP[1]) / (FOOT_Y - TOP[1])))
+    color = mix(color, ice, cov)
 
-    # Тонкая рамка и маска скруглённого квадрата
-    r = rounded_rect_dist(px, py)
+    # Тонкая рамка и маска круга
+    r = circle_dist(px, py)
     border = clamp(1.0 - abs(r + 1.0))
     color = mix(color, RIM, 0.8 * border)
     alpha = clamp(0.5 - r)
