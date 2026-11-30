@@ -34,7 +34,7 @@
   },
   "scripts": {
     "icon": "python3 scripts/build-icon.py",
-    "build": "mkdir -p dist && npx --yes @vscode/vsce@4.1.0 package --allow-missing-repository --out dist/niflheim.vsix",
+    "build": "mkdir -p dist && npx --yes @vscode/vsce@4.1.0 package --allow-missing-repository --baseImagesUrl https://raw.githubusercontent.com/anton-sergeenkov/vscode-theme-nordmann/niflheim-theme/ --out dist/niflheim.vsix",
     "install:kodik": "\"/Applications/Kodik.app/Contents/Resources/app/bin/code\" --install-extension dist/niflheim.vsix --force",
     "release": "npm run build && npm run install:kodik",
     "namespace:ovsx": "npx --yes ovsx@1.4.0 create-namespace nordmann",
