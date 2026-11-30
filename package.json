@@ -34,7 +34,7 @@
   },
   "scripts": {
     "icon": "python3 scripts/build-icon.py",
-    "build": "mkdir -p dist && npx --yes @vscode/vsce@4.1.0 package --allow-missing-repository --out dist/asgard.vsix",
+    "build": "mkdir -p dist && npx --yes @vscode/vsce@4.1.0 package --allow-missing-repository --baseImagesUrl https://raw.githubusercontent.com/anton-sergeenkov/vscode-theme-nordmann/asgard-theme/ --out dist/asgard.vsix",
     "install:kodik": "\"/Applications/Kodik.app/Contents/Resources/app/bin/code\" --install-extension dist/asgard.vsix --force",
     "release": "npm run build && npm run install:kodik",
     "publish:ovsx": "npm run build && npx --yes ovsx@1.4.0 publish dist/asgard.vsix"
