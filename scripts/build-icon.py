@@ -1,4 +1,4 @@
-"""Рисует icon.png для темы Asgard: золотая руна ᚨ (Ансуз, «ас, бог») с обводкой цвета морёного дуба на небесном фоне.
+"""Рисует icon.png для темы Asgard: золотая руна ᚨ (Ансуз, «ас, бог») с небольшим свечением на круглом небесном фоне.
 
 Без зависимостей: геометрия считается через расстояния до отрезков, PNG пишется вручную.
 Запуск: python3 scripts/build-icon.py
@@ -16,20 +16,19 @@ SKY = (0xCF, 0xE3, 0xF7)  # небо сверху
 SNOW = (0xFB, 0xF6, 0xEA)  # тёплый белый снизу
 SUN = (0xF5, 0xD2, 0x7A)  # солнечный отсвет
 RIM = (0xDE, 0xD5, 0xC6)  # рамка: ясень
-EDGE = (0x33, 0x2E, 0x29)  # обводка руны: морёный дуб
-GOLD = (0xE8, 0xA3, 0x17)  # руна: золото Вальгаллы
+GOLD = (0xD6, 0x8F, 0x00)  # руна: золото Вальгаллы
+GLOW_COLOR = (0xF5, 0xB8, 0x2E)  # тёплое свечение
 
-RADIUS = 52
-STROKE = 16  # толщина золотого штриха
-OUTLINE = 5  # толщина тёмной обводки с каждой стороны
+GLOW = 3.0  # размытие свечения: тонкий ореол вдоль контура
+GLOW_ALPHA = 0.25  # сила свечения
 
 # Руна ᚨ: ствол и две параллельные ветви вниз-вправо
 C = SIZE / 2
-STAVE_X = C - 36
+STAVE_X = C - 30
 SEGMENTS = [
-    ((STAVE_X, C - 84), (STAVE_X, C + 84)),
-    ((STAVE_X, C - 84), (C + 36, C - 30)),
-    ((STAVE_X, C - 38), (C + 36, C + 16)),
+    ((STAVE_X, C - 80), (STAVE_X, C + 80)),
+    ((STAVE_X, C - 80), (C + 34, C - 28)),
+    ((STAVE_X, C - 38), (C + 34, C + 14)),
 ]
 
 
@@ -49,13 +48,14 @@ def seg_dist(px, py, a, b):
     return math.hypot(px - (ax + t * dx), py - (ay + t * dy))
 
 
-def rounded_rect_dist(px, py):
-    half = SIZE / 2 - 4
-    qx = abs(px - C) - (half - RADIUS)
-    qy = abs(py - C) - (half - RADIUS)
-    outside = math.hypot(max(qx, 0), max(qy, 0))
-    inside = min(max(qx, qy), 0)
-    return outside + inside - RADIUS
+def circle_dist(px, py):
+    # Знаковое расстояние до круга во весь холст (отступ 4px)
+    return math.hypot(px - C, py - C) - (SIZE / 2 - 4)
+
+
+STROKE = 10  # толщина штриха; концы скруглены
+EDGE = (0xA8, 0x6E, 0x00)  # тонкая каёмка руны: тёмное золото
+OUTLINE = 0.6  # толщина каёмки с каждой стороны
 
 
 def pixel(x, y):
@@ -68,13 +68,15 @@ def pixel(x, y):
     d_sun = ((px - SIZE * 0.78) / 110) ** 2 + ((py - SIZE * 0.2) / 90) ** 2
     color = mix(color, SUN, 0.35 * math.exp(-d_sun * 2.0))
 
-    # Руна: сначала тёмная обводка, поверх золотой штрих
+    # Руна со скруглёнными концами: тонкий ореол, каёмка, золотой штрих
     d = min(seg_dist(px, py, a, b) for a, b in SEGMENTS)
+    g = max(d - STROKE / 2, 0.0)
+    color = mix(color, GLOW_COLOR, GLOW_ALPHA * math.exp(-(g * g) / (2 * GLOW * GLOW)))
     color = mix(color, EDGE, clamp(STROKE / 2 + OUTLINE + 0.5 - d))
     color = mix(color, GOLD, clamp(STROKE / 2 + 0.5 - d))
 
-    # Рамка и маска скруглённого квадрата
-    r = rounded_rect_dist(px, py)
+    # Рамка и маска круга
+    r = circle_dist(px, py)
     color = mix(color, RIM, clamp(1.5 - abs(r + 1.5)))
     alpha = clamp(0.5 - r)
 
