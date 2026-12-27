@@ -45,6 +45,8 @@
     "install:kodik": "\"/Applications/Kodik.app/Contents/Resources/app/bin/code\" --install-extension dist/niflheim.vsix --force",
     "release": "npm run build && npm run install:kodik",
     "namespace:ovsx": "npx --yes ovsx@1.4.0 create-namespace nordmann",
-    "publish:ovsx": "npm run build && npx --yes ovsx@1.4.0 publish dist/niflheim.vsix"
+    "publish:ovsx": "npm run build && npx --yes ovsx@1.4.0 publish dist/niflheim.vsix",
+    "commit": "git add . && (git diff --cached --quiet || git commit -m \"Bash Script Commit\")",
+    "push": "npm run commit && git push origin HEAD"
   }
 }
