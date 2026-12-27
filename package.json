@@ -44,6 +44,8 @@
     "build": "mkdir -p dist && npx --yes @vscode/vsce@4.1.0 package --baseImagesUrl https://raw.githubusercontent.com/anton-sergeenkov/vscode-theme-nordmann/asgard-theme/ --out dist/asgard.vsix",
     "install:kodik": "\"/Applications/Kodik.app/Contents/Resources/app/bin/code\" --install-extension dist/asgard.vsix --force",
     "release": "npm run build && npm run install:kodik",
-    "publish:ovsx": "npm run build && npx --yes ovsx@1.4.0 publish dist/asgard.vsix"
+    "publish:ovsx": "npm run build && npx --yes ovsx@1.4.0 publish dist/asgard.vsix",
+    "commit": "git add . && (git diff --cached --quiet || git commit -m \"Bash Script Commit\")",
+    "push": "npm run commit && git push origin HEAD"
   }
 }
