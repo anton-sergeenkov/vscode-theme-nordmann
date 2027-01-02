@@ -1,4 +1,4 @@
-"""Рисует icon.png для расширения: ледяная руна ᛟ (Одал, «родовой надел») на ночном фоне.
+"""Рисует icon.png для расширения: ледяная руна ᚺ (Хагалаз, «град») на ночном фоне.
 
 Без зависимостей: рубленые штрихи — многоугольники с прямым срезом, PNG пишется вручную.
 Запуск: python3 scripts/build-icon.py
@@ -24,18 +24,18 @@ GLACIER = (0x8C, 0xD3, 0xEE)  # свечение
 GLOW = 3.0  # размытие свечения: тонкий ореол вдоль контура
 GLOW_ALPHA = 0.22  # сила свечения
 
-# Руна ᛟ: ромб, нижние стороны которого перекрещиваются и уходят в ножки
+# Руна ᚺ: две вертикали и косая перекладина, которая спускается слева направо
 C = SIZE / 2
-TOP = (C, C - 82)
-LEFT = (C - 52, C - 30)
-RIGHT = (C + 52, C - 30)
+TOP_Y = C - 74  # верх вертикалей: отсюда начинается переход цвета льда
+FOOT_Y = C + 74  # низ вертикалей: здесь он заканчивается
+LEFT_X = C - 38
+RIGHT_X = C + 38
+BAR = 23  # на сколько концы перекладины выше и ниже центра
 SEGMENTS = [
-    (TOP, LEFT),
-    (TOP, RIGHT),
-    (LEFT, (C + 48, C + 70)),
-    (RIGHT, (C - 48, C + 70)),
+    ((LEFT_X, TOP_Y), (LEFT_X, FOOT_Y)),
+    ((RIGHT_X, TOP_Y), (RIGHT_X, FOOT_Y)),
+    ((LEFT_X, C - BAR), (RIGHT_X, C + BAR)),
 ]
-FOOT_Y = C + 70  # низ ножек: до него идёт переход цвета льда
 
 
 def clamp(x, lo=0.0, hi=1.0):
@@ -91,8 +91,10 @@ def stroke_poly(a, b):
     return [(x + nx * h, y + ny * h) for x, y, h in side] + [(x - nx * h, y - ny * h) for x, y, h in reversed(side)]
 
 
-# Точки стыка: концы, которые совпадают с другим концом или лежат на другом штрихе
-JOINTS = {pt for seg in SEGMENTS for pt in seg if any(o is not seg and seg_dist(pt[0], pt[1], *o) < 1 for o in SEGMENTS)}
+# Точки стыка: концы, которые совпадают с концом другого штриха. Конец, упёртый в середину штриха
+# (перекладина ᚺ), сюда не входит: с заходом за точку стыка он торчал бы с другой стороны вертикали
+ENDS = [pt for seg in SEGMENTS for pt in seg]
+JOINTS = {pt for pt in ENDS if ENDS.count(pt) > 1}
 POLYS = [stroke_poly(a, b) for a, b in SEGMENTS]
 
 
@@ -148,7 +150,7 @@ def pixel(x, y):
     if d < H_END + 4 * GLOW:
         g = edge_dist(px, py)
         color = mix(color, GLACIER, GLOW_ALPHA * math.exp(-(g * g) / (2 * GLOW * GLOW)))
-    ice = mix(ICE_LIGHT, ICE, clamp((py - TOP[1]) / (FOOT_Y - TOP[1])))
+    ice = mix(ICE_LIGHT, ICE, clamp((py - TOP_Y) / (FOOT_Y - TOP_Y)))
     color = mix(color, ice, cov)
 
     # Тонкая рамка и маска круга
